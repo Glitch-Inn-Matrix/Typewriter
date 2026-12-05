@@ -50,7 +50,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.version.outputs.tag }}"
+          NOTES_FILE="$(mktemp)"
+          cat << 'EOF' | sed 's/^          //' > "$NOTES_FILE"
+          ## Typewriter Notes for macOS (Universal)
+
+          ### Quick Install (No Gatekeeper Popup)
+          ```bash
+          curl -fsSL https://raw.githubusercontent.com/Glitch-Inn-Matrix/Typewriter/main/scripts/install.sh | bash
+          ```
+
+          ### Manual ZIP Install
+          1. Download `Typewriter-Notes-macOS.zip`, unzip it, and drag `Typewriter Notes.app` to **Applications**.
+          2. Because this free open-source build is ad-hoc signed (not notarized with a paid Apple Developer ID), macOS may show *"Apple could not verify Typewriter Notes"* on first launch:
+             - Click **Done** (not *Move to Bin*), then open **System Settings -> Privacy & Security** and click **Open Anyway**, **or** run:
+               ```bash
+               xattr -cr "/Applications/Typewriter Notes.app"
+               ```
+          EOF
           if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$NOTES_FILE"
             gh release upload "$TAG" \
               "dist/Typewriter-Notes-macOS.zip" \
               "dist/Typewriter-Notes-macOS.zip.sha256" \
@@ -60,5 +78,5 @@ jobs:
               "dist/Typewriter-Notes-macOS.zip" \
               "dist/Typewriter-Notes-macOS.zip.sha256" \
               --title "Typewriter Notes $TAG" \
-              --generate-notes
+              --notes-file "$NOTES_FILE"
           fi

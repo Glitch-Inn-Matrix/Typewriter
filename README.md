@@ -11,11 +11,20 @@ A native macOS notes application built with SwiftUI, AppKit, and `AVFoundation` 
 
 ## Download & Install (macOS)
 
+### Option 1: One-Line Terminal Install (Recommended)
+Downloads the latest release from GitHub, verifies its SHA-256 checksum, installs into `/Applications`, and opens the app directly:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Glitch-Inn-Matrix/Typewriter/main/scripts/install.sh | bash
+```
+
+### Option 2: Manual ZIP Download
 1. Download **`Typewriter-Notes-macOS.zip`** from the [Latest Release](https://github.com/Glitch-Inn-Matrix/Typewriter/releases/latest) (Universal Binary — runs natively on both **Apple Silicon** and **Intel** Macs running macOS 14.0+).
-2. Double-click the `.zip` to extract **`Typewriter Notes.app`** and drag it into your **Applications** folder.
-3. **First launch:** Because this is a free, open-source app signed ad-hoc without a paid Apple Developer certificate, macOS Gatekeeper may ask for confirmation on first launch:
-   - **Right-click** (or Control-click) `Typewriter Notes.app` → choose **Open** → click **Open** *(or go to **System Settings → Privacy & Security → Open Anyway**)*.
-   - Or run in Terminal:
+2. Double-click the `.zip` to extract **`Typewriter Notes.app`** and move it into **Applications**.
+3. **First launch on macOS (Gatekeeper notice):** Because this open-source app is ad-hoc signed without a paid Apple Developer ID certificate, macOS may show *"Apple could not verify Typewriter Notes"*:
+   - Click **Done** (do **not** click *Move to Bin*).
+   - Open **System Settings → Privacy & Security**, scroll down to the Security section, and click **Open Anyway** next to *"Typewriter Notes was blocked"*.
+   - Or clear the browser quarantine attribute once in Terminal:
      ```bash
      xattr -cr "/Applications/Typewriter Notes.app"
      ```

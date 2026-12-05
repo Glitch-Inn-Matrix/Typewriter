@@ -1,6 +1,26 @@
 # Typewriter Notes
 
+[![macOS 14+](https://img.shields.io/badge/macOS-14.0%2B-black?logo=apple)](https://github.com/Glitch-Inn-Matrix/Typewriter/releases/latest)
+[![Swift 6](https://img.shields.io/badge/Swift-6.0-orange?logo=swift)](Package.swift)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/Glitch-Inn-Matrix/Typewriter/actions/workflows/ci.yml/badge.svg)](https://github.com/Glitch-Inn-Matrix/Typewriter/actions/workflows/ci.yml)
+
 A native macOS notes application built with SwiftUI, AppKit, and `AVFoundation` that brings the tactile feel, vintage aesthetics, and mechanical acoustics of a classic typewriter together with Apple Notes-style folders, search, formatting, and organization.
+
+---
+
+## Download & Install (macOS)
+
+1. Download **`Typewriter-Notes-macOS.zip`** from the [Latest Release](https://github.com/Glitch-Inn-Matrix/Typewriter/releases/latest) (Universal Binary — runs natively on both **Apple Silicon** and **Intel** Macs running macOS 14.0+).
+2. Double-click the `.zip` to extract **`Typewriter Notes.app`** and drag it into your **Applications** folder.
+3. **First launch:** Because this is a free, open-source app signed ad-hoc without a paid Apple Developer certificate, macOS Gatekeeper may ask for confirmation on first launch:
+   - **Right-click** (or Control-click) `Typewriter Notes.app` → choose **Open** → click **Open** *(or go to **System Settings → Privacy & Security → Open Anyway**)*.
+   - Or run in Terminal:
+     ```bash
+     xattr -cr "/Applications/Typewriter Notes.app"
+     ```
+
+---
 
 ## Features
 
@@ -12,13 +32,15 @@ A native macOS notes application built with SwiftUI, AppKit, and `AVFoundation` 
 
 - **Vintage Stationery & On-Page Paper Bail Scale** ([TypewriterPaperView.swift](Sources/TypewriterNotes/Editor/TypewriterPaperView.swift))
   - Full-bleed dark walnut and brass desk interface with textured cotton paper, subtle red margin thread, and 5 paper stocks (*Cotton Ivory*, *Aged Parchment*, *Ruled Ledger*, *Vintage Legal Pad*, *Carbon Night*).
-  - On-page translucent alignment scale (`0`–`90`), gleaming chrome steel paper-bail rod, dark rubber rollers, and olive-green platen side brackets that track beneath your active typing line.
+  - On-page translucent alignment scale (`0`–`90`), chrome steel paper-bail rod, dark rubber rollers, and olive-green platen side brackets that track beneath your active typing line.
   - **Two-Color Ribbon Switch** (`Black Ink` / `Red Ink`), **Typewriter Center Scrolling**, and optional **Purist Mode** (disables Backspace).
 
 - **Apple Notes-Style Organization & Rich Editing** ([NotesStore.swift](Sources/TypewriterNotesCore/NotesStore.swift))
   - 3-column layout: **Filing Cabinet** (*All Notes*, *Pinned*, *Recently Deleted*, custom colored drawers, and `#tag` filtering), **Index Cards** (instant search, sorting, drag-and-drop), and **Typewriter Sheet**.
   - Interactive click-to-toggle checklists (`☐` / `☑`), bulleted & numbered lists, bold/italic/underline/strikethrough, headings, date/time stamp, in-note Find (`⌘F`), passcode-locked notes, and export to `.txt`, `.md`, or Print/PDF.
   - Atomic JSON persistence stored locally at `~/Library/Application Support/TypewriterNotes/library.json`.
+
+---
 
 ## Keyboard Shortcuts
 
@@ -36,45 +58,65 @@ A native macOS notes application built with SwiftUI, AppKit, and `AVFoundation` 
 | `⌘F` | Find in current sheet |
 | `⌘,` | Open Typewriter & Desk Settings |
 
-## Requirements
+---
 
+## Build from Source
+
+### Requirements
 - macOS 14.0+
-- Swift 6.0+ / Xcode Command Line Tools
+- Swift 6.0+ (Xcode 16+ or Xcode Command Line Tools)
 
-## Building & Running
-
-### Build & Run via Swift Package Manager
+### Run Directly
 ```bash
+git clone https://github.com/Glitch-Inn-Matrix/Typewriter.git
+cd Typewriter
 swift build
 swift run TypewriterNotes
 ```
 
-### Package Standalone macOS `.app` Bundle
+### Package Universal `.app` & `.zip`
 ```bash
-./scripts/package_app.sh
+./scripts/package_app.sh --universal --zip
 open "dist/Typewriter Notes.app"
 ```
 
 ### Run Unit Tests
 ```bash
+swift test
+# Or under Command Line Tools only:
 swift test -Xswiftc -plugin-path -Xswiftc /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins/testing
 ```
-*(If using full Xcode, `swift test` runs directly without extra flags.)*
+
+---
 
 ## Project Structure
 
 ```text
+├── .github/
+│   ├── ISSUE_TEMPLATE/
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/             # CI tests & automated macOS release packaging
 ├── Package.swift
 ├── Sources/
 │   ├── TypewriterNotesCore/   # Models, NotesStore, statistics, and modal sound synthesis
 │   └── TypewriterNotes/       # SwiftUI views, AppKit NSTextView editor, and vintage theme
 ├── Tests/
 │   └── TypewriterNotesTests/  # Unit tests for store, statistics, and audio synthesis
-└── scripts/
-    ├── generate_icon.swift    # Procedural AppIcon.icns generator
-    └── package_app.sh         # Builds release binary & packages dist/Typewriter Notes.app
+├── scripts/
+│   ├── generate_icon.swift    # Procedural AppIcon.icns generator
+│   └── package_app.sh         # Builds release binary & packages Typewriter Notes.app
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+└── SECURITY.md
 ```
 
-## License
+---
 
-Released under the [MIT License](LICENSE).
+## Contributing & Community
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request. For security disclosures, see [SECURITY.md](SECURITY.md).
+
+## License & Copyright
+
+Copyright © 2026 **Akhalaq Monis**. Released under the [MIT License](LICENSE).

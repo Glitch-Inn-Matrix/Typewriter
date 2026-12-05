@@ -10,10 +10,26 @@ CONTENTS_DIR="$BUNDLE_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
-echo "Building TypewriterNotes release binary..."
-swift build -c release
+UNIVERSAL=false
+MAKE_ZIP=false
+VERSION="${APP_VERSION:-1.0.0}"
 
-BIN_PATH="$(swift build -c release --show-bin-path)/TypewriterNotes"
+for arg in "$@"; do
+  case "$arg" in
+    --universal) UNIVERSAL=true ;;
+    --zip) MAKE_ZIP=true ;;
+    --version=*) VERSION="${arg#*=}" ;;
+  esac
+done
+
+echo "Building TypewriterNotes release binary (version $VERSION, universal=$UNIVERSAL)..."
+if [ "$UNIVERSAL" = true ]; then
+  swift build -c release --arch arm64 --arch x86_64
+  BIN_PATH="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/TypewriterNotes"
+else
+  swift build -c release
+  BIN_PATH="$(swift build -c release --show-bin-path)/TypewriterNotes"
+fi
 
 rm -rf "$BUNDLE_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
@@ -27,7 +43,7 @@ swift "$ROOT_DIR/scripts/generate_icon.swift" "$ICONSET_DIR"
 iconutil -c icns "$ICONSET_DIR" -o "$RESOURCES_DIR/AppIcon.icns"
 rm -rf "$ICONSET_DIR"
 
-cat > "$CONTENTS_DIR/Info.plist" << 'PLIST'
+cat > "$CONTENTS_DIR/Info.plist" << PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -49,11 +65,13 @@ cat > "$CONTENTS_DIR/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>${VERSION}</string>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
     <string>14.0</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>Copyright © 2026 Akhalaq Monis. Released under the MIT License.</string>
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
@@ -62,7 +80,14 @@ cat > "$CONTENTS_DIR/Info.plist" << 'PLIST'
 </plist>
 PLIST
 
-# Ad-hoc sign so macOS Gatekeeper/LaunchServices launches smoothly locally
 codesign --force --deep --sign - "$BUNDLE_DIR" >/dev/null 2>&1 || true
 
 echo "Packaged successfully: $BUNDLE_DIR"
+
+if [ "$MAKE_ZIP" = true ]; then
+  ZIP_PATH="$ROOT_DIR/dist/Typewriter-Notes-macOS.zip"
+  rm -f "$ZIP_PATH" "${ZIP_PATH}.sha256"
+  ditto -c -k --sequesterRsrc --keepParent "$BUNDLE_DIR" "$ZIP_PATH"
+  (cd "$ROOT_DIR/dist" && shasum -a 256 "Typewriter-Notes-macOS.zip" > "Typewriter-Notes-macOS.zip.sha256")
+  echo "Created release archive: $ZIP_PATH"
+fi
